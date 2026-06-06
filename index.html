@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Common Ground is a participatory community map for local stories, gatherings, trails, and shared projects.">
+  <title>Common Ground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="appstyles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#map">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 42 42">
+            <path d="M8 23c8-16 20-16 26 0"></path>
+            <path d="M12 27c6 7 13 7 19 0"></path>
+            <path d="M21 10v22"></path>
+          </svg>
+        </span>
+        <span>
+          <strong>Common Ground</strong>
+          <small>Shannon civic map</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary">
+        <button class="nav-link active" data-view="map">Map</button>
+        <button class="nav-link" data-view="gatherings">Gatherings</button>
+        <button class="nav-link" data-view="trails">Trails</button>
+      </nav>
+
+      <button class="identity-button" id="identityButton">
+        <span class="identity-symbols" id="identitySymbols" aria-hidden="true">✦</span>
+        <span class="identity-copy">
+          <small>Your symbols</small>
+          <strong id="identityLabel">Choose yours</strong>
+        </span>
+      </button>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="introTitle">
+        <div>
+          <p class="eyebrow">A living commons interface</p>
+          <h1 id="introTitle">Shannon, read through <em>participation</em>.</h1>
+        </div>
+        <p class="intro-copy">
+          Follow local memory, walking routes, green places, gatherings, and shared projects as they are added by Common Ground users.
+        </p>
+      </section>
+
+      <section class="map-section" id="map">
+        <div class="map-section-heading">
+          <div>
+            <p class="eyebrow">The living map</p>
+            <h2>What Shannon is sharing</h2>
+          </div>
+          <p id="mapInsight">
+            A gentle view of Common Ground contributions. The base map is OpenStreetMap, but the civic layer belongs to this app.
+          </p>
+        </div>
+
+        <div class="filter-row" aria-label="Map filters">
+          <button class="filter-chip active" data-filter="all"><span>✦</span> Everything</button>
+          <button class="filter-chip" data-filter="story"><span>◎</span> Stories</button>
+          <button class="filter-chip" data-filter="event"><span>❋</span> Gatherings</button>
+          <button class="filter-chip" data-filter="trail"><span>〰</span> Trails</button>
+          <button class="filter-chip" data-filter="project"><span>⌂</span> Local projects</button>
+        </div>
+
+        <div class="map-pulse" aria-live="polite">
+          <span class="pulse-mark" aria-hidden="true">✦</span>
+          <p><strong id="visibleCount">0 contributions</strong> currently shape this reading of Shannon.</p>
+          <p class="privacy-note">The civic layer grows from app participation, not imported map data.</p>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-frame" data-filter="all" data-layer="community">
+            <div class="map-canvas" id="mapCanvas" aria-label="Interactive community map"></div>
+
+            <div class="map-overlay">
+              <span class="map-place-label">Shannon · County Clare</span>
+              <span class="map-scribble"></span>
+              <div class="relationship-panel" id="relationshipPanel" aria-live="polite"></div>
+            </div>
+
+            <div class="layer-switcher" aria-label="Map layers">
+              <span>Layer</span>
+              <button class="active" data-layer="community">Community</button>
+              <button data-layer="green">Green places</button>
+              <button data-layer="walking">Walking</button>
+            </div>
+
+            <div class="map-actions">
+              <button class="locate-button" id="locate" aria-label="Find my location">⌖</button>
+              <button class="add-pin-button" id="addPinButton"><span>+</span> Add a story</button>
+            </div>
+
+            <div class="placement-message" id="placementMessage" hidden>
+              <span aria-hidden="true">⌖</span>
+              <span>
+                <strong>Place your contribution</strong>
+                <span>Tap the map, or use the centre of the visible town.</span>
+              </span>
+              <button id="cancelPlacement">Cancel</button>
+            </div>
+          </div>
+
+          <article class="feature-card" id="featureCard" aria-live="polite">
+            <button class="card-close" id="cardClose" aria-label="Close feature card">×</button>
+            <div class="feature-visual" id="featureVisual">
+              <span class="visual-icon">❋</span>
+              <span class="visual-label" id="featureLabel">Saturday<br>12 noon</span>
+            </div>
+            <div class="feature-content">
+              <div class="feature-meta">
+                <span class="type-pill" id="featureType">Gathering</span>
+                <span id="featureDistance">Town centre</span>
+              </div>
+              <p class="source-note" id="featureSource">Starter example for the app</p>
+              <h2 id="featureTitle">Community table</h2>
+              <p id="featureDescription">Bring something small to share and meet people across Shannon.</p>
+              <div class="feature-footer">
+                <div class="host">
+                  <span class="host-avatar" id="featureAvatar">SN</span>
+                  <span>
+                    <small>Shared by</small>
+                    <strong id="featureHost">Shannon Neighbours</strong>
+                  </span>
+                </div>
+                <button class="round-arrow" aria-label="Open contribution">↗</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="nearby" aria-labelledby="nearbyTitle">
+        <div class="section-heading">
+          <h2 id="nearbyTitle">Emerging nearby</h2>
+          <p>Cards follow the map state now, and over time they become a record of what people add through the app.</p>
+        </div>
+        <div class="nearby-grid" id="nearbyGrid"></div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Mobile">
+      <button class="active" data-view="map"><span>✦</span>Map</button>
+      <button data-view="gatherings"><span>❋</span>Meet</button>
+      <button id="mobileAdd"><span class="mobile-add">+</span>Add</button>
+      <button data-view="trails"><span>〰</span>Walk</button>
+      <button id="mobileIdentity"><span>◎</span>You</button>
+    </nav>
+  </div>
+
+  <div id="identityModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <p class="eyebrow">Symbolic identity</p>
+      <h2>Choose soft signals</h2>
+      <p>Select up to three affinities. These are invitations into relation, not public status markers.</p>
+      <div class="symbol-grid" id="symbolGrid"></div>
+      <button class="primary-button" id="saveSymbols">Save symbols</button>
+    </div>
+  </div>
+
+  <div id="pinModal" class="modal-backdrop" hidden>
+    <div class="modal pin-modal">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <p class="eyebrow">Contribute to the map</p>
+      <h2>Add a local layer</h2>
+      <p>Share a memory, invitation, walking route, ecological note, or project. Keep it light and place-based.</p>
+
+      <form id="pinForm">
+        <div class="pin-location-status">
+          <span aria-hidden="true">⌖</span>
+          <span>
+            <strong>Selected place</strong>
+            <small id="pinCoordinates">52.71090, -8.87870</small>
+          </span>
+          <button type="button" id="useMapCentre">Use map centre</button>
+        </div>
+
+        <label>Title <input id="pinName" required></label>
+        <label>Description <textarea id="pinDescription" required></textarea></label>
+        <label>Your name or group <input id="pinHost" required></label>
+        <label>
+          Type
+          <select id="pinType">
+            <option value="story">Story</option>
+            <option value="event">Gathering</option>
+            <option value="trail">Trail</option>
+            <option value="project">Local project</option>
+          </select>
+        </label>
+        <button class="primary-button" type="submit">Place on the map</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
